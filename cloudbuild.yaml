@@ -1,0 +1,41 @@
+steps:
+  # Build the container image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'asia-south1-docker.pkg.dev/newtral-labs/docker/newtral-studio:$COMMIT_SHA'
+      - '-t'
+      - 'asia-south1-docker.pkg.dev/newtral-labs/docker/newtral-studio:latest'
+      - '.'
+
+  # Push the container image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '--all-tags'
+      - 'asia-south1-docker.pkg.dev/newtral-labs/docker/newtral-studio'
+
+  # Deploy container image to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'newtral-studio'
+      - '--image'
+      - 'asia-south1-docker.pkg.dev/newtral-labs/docker/newtral-studio:$COMMIT_SHA'
+      - '--region'
+      - 'asia-south1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--port'
+      - '8080'
+
+images:
+  - 'asia-south1-docker.pkg.dev/newtral-labs/docker/newtral-studio:$COMMIT_SHA'
+  - 'asia-south1-docker.pkg.dev/newtral-labs/docker/newtral-studio:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY

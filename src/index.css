@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply antialiased;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    background-color: white;
+  }
+
+  /* Hide everything by default */
+  body>* {
+    display: none !important;
+  }
+
+  /* Only show the root and the print container */
+  body>#root {
+    display: block !important;
+  }
+
+  /* Hide the sidebar and header explicitly if they are not inside the print container */
+  .no-print {
+    display: none !important;
+  }
+
+  /* Ensure the main layout container takes full width/height */
+  .main-layout-container {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  /* Reset grid layout for print */
+  .grid-container {
+    display: block !important;
+  }
+
+  .sidebar-column {
+    display: none !important;
+  }
+
+  .preview-column {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background-color: white !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    position: static !important;
+  }
+
+  /* Ensure pages break correctly */
+  .a4-page {
+    break-after: page;
+    page-break-after: always;
+    margin: 0 !important;
+    padding: 48px 48px 20px 48px !important;
+    /* Reduced bottom padding */
+    box-shadow: none !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    /* Force exact height */
+    min-height: 297mm !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    transform: none !important;
+    /* Remove scaling */
+    opacity: 1 !important;
+  }
+
+  /* Remove the last page break to avoid an empty sheet at the end */
+  .a4-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* Hide the background grid pattern */
+  .print-hidden-bg {
+    display: none !important;
+  }
+
+  /* Reset the scale wrapper */
+  .print-scale-reset {
+    transform: none !important;
+  }
+}
