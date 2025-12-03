@@ -40,7 +40,7 @@ const ContentEditor = ({ team, userEmail, onBack, onTransfer }) => {
     const [copied, setCopied] = useState(false);
     const [saved, setSaved] = useState(false);
     const [showChatHistory, setShowChatHistory] = useState(false);
-    const apiKey = "AIzaSyAnM8mH9qoRLDqMaV8B4A81dZxYu3TBQLk"; // Injected by environment
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY; 
 
     // Usage Limit Logic
     const getUsageCount = () => {
