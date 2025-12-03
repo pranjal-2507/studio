@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight, Printer, LogOut } from 'lucide-react';
 import { BRAND } from './constants/brand';
 import { TEAMS } from './constants/data';
@@ -6,25 +6,45 @@ import TeamCard from './components/TeamCard';
 import ContentEditor from './components/ContentEditor';
 import DocumentCreator from './components/DocumentCreator';
 import LoginPage from './components/LoginPage';
+import { useAuth } from './context/AuthContext';
 
 const App = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [userEmail, setUserEmail] = useState(null);
+  const { user, loading, signOut } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [activeView, setActiveView] = useState('home'); // 'home', 'team-editor', 'doc-creator'
   const [activeTeam, setActiveTeam] = useState(null);
   const [transferData, setTransferData] = useState(null);
 
-  const handleLogin = (email) => {
-    setUserEmail(email);
-    setIsAuthenticated(true);
+  // Force logout state
+  const [showForceLogout, setShowForceLogout] = useState(false);
+
+  useEffect(() => {
+    let timer;
+    if (loading) {
+      timer = setTimeout(() => setShowForceLogout(true), 3000);
+    } else {
+      setShowForceLogout(false);
+    }
+    return () => clearTimeout(timer);
+  }, [loading]);
+
+  const handleForceLogout = async () => {
+    try {
+      await signOut();
+    } catch (e) {
+      console.error('Force logout error:', e);
+    }
+    window.location.reload();
   };
 
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    setUserEmail(null);
-    setActiveView('home');
-    setIsProfileOpen(false);
+  const handleLogout = async () => {
+    try {
+      await signOut();
+      setActiveView('home');
+      setIsProfileOpen(false);
+    } catch (error) {
+      console.error('Error signing out:', error);
+    }
   };
 
   const handleTeamSelect = (team) => {
@@ -42,8 +62,32 @@ const App = () => {
     setActiveView('doc-creator');
   };
 
-  if (!isAuthenticated) {
-    return <LoginPage onLogin={handleLogin} />;
+  // Show loading state while checking authentication
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#6C63FF] to-[#F76834] flex items-center justify-center text-white font-bold text-3xl shadow-lg mb-4 mx-auto animate-pulse">
+            N
+          </div>
+          <p className="text-gray-600 mb-4">Loading...</p>
+
+          {showForceLogout && (
+            <button
+              onClick={handleForceLogout}
+              className="text-xs text-red-500 underline hover:text-red-700 cursor-pointer"
+            >
+              Stuck? Click here to force logout
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Show login page if not authenticated
+  if (!user) {
+    return <LoginPage />;
   }
 
   return (
@@ -159,16 +203,16 @@ const App = () => {
               <button
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className="w-8 h-8 rounded-full bg-[#131313] text-white flex items-center justify-center text-xs hover:ring-2 hover:ring-offset-2 hover:ring-[#131313] transition-all focus:outline-none"
-                title={userEmail}
+                title={user?.email}
               >
-                {userEmail ? userEmail.substring(0, 2).toUpperCase() : 'JD'}
+                {user?.email ? user.email.substring(0, 2).toUpperCase() : 'JD'}
               </button>
 
               {isProfileOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 py-1 z-50 animate-fadeIn origin-top-right">
                   <div className="px-4 py-2 border-b border-gray-50">
                     <p className="text-xs text-gray-500" style={{ fontFamily: BRAND.fonts.body }}>Signed in as</p>
-                    <p className="text-sm font-semibold text-[#131313] truncate" style={{ fontFamily: BRAND.fonts.body }}>{userEmail}</p>
+                    <p className="text-sm font-semibold text-[#131313] truncate" style={{ fontFamily: BRAND.fonts.body }}>{user?.email}</p>
                   </div>
                   <button
                     onClick={handleLogout}
@@ -262,7 +306,7 @@ const App = () => {
 
         {/* VIEW: TEAM EDITOR (AI) */}
         {activeView === 'team-editor' && activeTeam && (
-          <ContentEditor team={activeTeam} userEmail={userEmail} onBack={handleBackToHome} onTransfer={handleTransferToDoc} />
+          <ContentEditor team={activeTeam} userEmail={user?.email} onBack={handleBackToHome} onTransfer={handleTransferToDoc} />
         )}
 
         {/* VIEW: DOCUMENT CREATOR */}
