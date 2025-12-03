@@ -32,7 +32,7 @@ const App = () => {
     try {
       await signOut();
     } catch (e) {
-      console.error('Force logout error:', e);
+
     }
     window.location.reload();
   };
@@ -43,7 +43,7 @@ const App = () => {
       setActiveView('home');
       setIsProfileOpen(false);
     } catch (error) {
-      console.error('Error signing out:', error);
+
     }
   };
 

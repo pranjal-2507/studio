@@ -30,7 +30,7 @@ export const AuthProvider = ({ children }) => {
           const emailDomain = email.split('@')[1]?.toLowerCase();
 
           if (emailDomain !== 'newtral.io') {
-            console.warn('Unauthorized domain in existing session:', email);
+
 
             // Sign out non-blocking (don't await) to prevent hanging
             supabase.auth.signOut().catch(err => console.error('Error signing out:', err));
@@ -55,18 +55,17 @@ export const AuthProvider = ({ children }) => {
     const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
       const currentUser = session?.user ?? null;
 
-      console.log('🔐 Auth state changed:', event, currentUser?.email);
+
 
       // Validate email domain for all sign-in events
       if (currentUser && event === 'SIGNED_IN') {
         const email = currentUser.email || '';
         const emailDomain = email.split('@')[1]?.toLowerCase();
-        console.log('✅ User signed in with email:', email, '| Domain:', emailDomain);
+
 
         // Check if email domain is exactly newtral.io
         if (emailDomain !== 'newtral.io') {
-          console.error('❌ UNAUTHORIZED DOMAIN:', email, '| Expected: newtral.io | Got:', emailDomain);
-          console.log('🚫 Signing out user - only @newtral.io emails are allowed');
+
 
           // Note: Database trigger should prevent this, but this is a backup
           // Sign out the user silently (database trigger already showed error)
@@ -81,7 +80,7 @@ export const AuthProvider = ({ children }) => {
           return;
         }
 
-        console.log('✅ Domain validated successfully:', email);
+
       }
 
       // Handle sign-out events

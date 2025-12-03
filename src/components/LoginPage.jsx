@@ -42,7 +42,7 @@ const LoginPage = () => {
         try {
             await signInWithProvider('google');
         } catch (err) {
-            console.error('Google sign-in error:', err);
+
 
             // Check if error is from database trigger blocking unauthorized domain
             const errorMessage = err?.message || '';

@@ -25,7 +25,6 @@ const generateContent = async (apiKey, prompt, systemInstruction) => {
         return data.candidates?.[0]?.content?.parts?.[0]?.text || "Error generating content.";
     } catch (error) {
         console.error("Generation Error Details:", error);
-        // console.error("Response Status:", response?.status, response?.statusText);
         return "Sorry, I couldn't generate that content right now. Please check your connection or try again.";
     }
 };
@@ -40,7 +39,7 @@ const ContentEditor = ({ team, userEmail, onBack, onTransfer }) => {
     const [copied, setCopied] = useState(false);
     const [saved, setSaved] = useState(false);
     const [showChatHistory, setShowChatHistory] = useState(false);
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY; 
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
 
     // Usage Limit Logic
     const getUsageCount = () => {
